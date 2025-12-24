@@ -34,7 +34,7 @@ Route::prefix('api')
         Route::get('/cars/{car}', [ApiCarController::class, 'show']);
         // Add create/update/destroy endpoints if you want clients to modify cars
         Route::post('/cars', [ApiCarController::class, 'store']);
-        Route::put('/cars/{car}', [ApiCarController::class, 'update']);
+        Route::post('/update/cars/{car}', [ApiCarController::class, 'update']);
         Route::delete('/cars/{car}', [ApiCarController::class, 'destroy']);
     });
 });

@@ -45,7 +45,7 @@ class CarController extends Controller
 
     public function store(Request $request)
     {
-        $this->validate($request, [
+        $request->validate([
             'brand' => 'required|string|max:255',
             'model' => 'required|string|max:255',
             'variant' => 'nullable|string|max:255',
@@ -54,12 +54,22 @@ class CarController extends Controller
 
         $car = Car::create($request->only(['brand', 'model', 'variant', 'year']));
 
-        return response()->json($car, 201);
+        return response()->json([
+            'message' => 'Car created successfully',
+            'car' => $car
+        ], 201);
     }
 
-    public function update(Request $request, Car $car)
+    public function update(Request $request, $car)
     {
-        $this->validate($request, [
+
+        $car = Car::find($car);
+
+        if (! $car) {
+            return response()->json(['message' => 'Car not found'], 404);
+        }
+
+        $request->validate([
             'brand' => 'required|string|max:255',
             'model' => 'required|string|max:255',
             'variant' => 'nullable|string|max:255',
@@ -68,13 +78,26 @@ class CarController extends Controller
 
         $car->update($request->only(['brand', 'model', 'variant', 'year']));
 
-        return response()->json($car);
+        return response()->json([
+            'message' => 'Car updated successfully',
+            'car' => $car
+        ]);
     }
 
-    public function destroy(Car $car)
+    public function destroy($car)
     {
+        $car = Car::find($car);
+
+        if (!$car) {
+            return response()->json(['message' => 'Car not found'], 404);
+        }
+
+        if ($car->users()->exists()) {
+            return response()->json(['message' => 'Cannot delete car because it is owned by users'], 400);
+        }
+
         $car->delete();
 
-        return response()->json(null, 204);
+        return response()->json(['message' => "Car {$car->brand} {$car->model} {$car->variant} ({$car->year}) deleted successfully"]);
     }
 }

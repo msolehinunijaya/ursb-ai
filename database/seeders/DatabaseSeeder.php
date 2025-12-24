@@ -20,5 +20,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
             'phone_no' => '555-555-5555',
         ]);
+
+        // $this->call(CarSeeder::class);
     }
 }
